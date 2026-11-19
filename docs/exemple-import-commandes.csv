@@ -1,0 +1,9 @@
+N° commande;Date de commande;Statut;Montant total;Pays;Canal;Nom client;Téléphone;Ville;SKU;Quantité
+IMP-0001;18/11/2026 09:12;Livrée;12 500;SN;Meta Ads;Awa Diop;+221 70 000 0001;Dakar;MB-SER-01;1
+IMP-0002;18/11/2026 10:40;En cours de livraison;18 500;SN;TikTok Ads;Moussa Fall;+221 70 000 0002;Thiès;MB-BRS-02;1
+IMP-0003;18/11/2026 11:05;Annulée;12 500;CI;Meta Ads;Koffi Kouassi;+225 07 000 0003;Abidjan;MB-SER-01;1
+IMP-0004;18/11/2026 14:22;Injoignable;22 000;CI;Réseau d'affiliés;Grâce Koné;+225 07 000 0004;Bouaké;MB-MAS-03;1
+IMP-0005;18/11/2026 16:47;Confirmée;35 000;CI;Meta Ads;Yao N'Guessan;+225 07 000 0005;Abidjan;MB-BRS-02;2
+IMP-0006;19/11/2026 08:03;Retournée;24 000;CM;Meta Ads;Brice Mbarga;+237 6 00 00 00 06;Douala;MB-MON-07;1
+IMP-0007;19/11/2026 09:30;Livrée;270;MA;Instagram;Salma Alaoui;+212 6 00 00 00 07;Casablanca;MB-MIX-05;1
+IMP-0008;19/11/2026 10:15;Nouvelle;15 500;SN;WhatsApp & bouche-à-oreille;Fatou Sow;+221 70 000 0008;Pikine;MB-LMP-04;1

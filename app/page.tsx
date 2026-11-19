@@ -1,65 +1,144 @@
-import Image from "next/image";
+import { ArrowRight, Bot, ChartPie, Package, Plug, ShoppingCart, Wallet } from "lucide-react";
+import Link from "next/link";
+import { LocaleSwitch, ThemeToggle } from "@/components/shell";
+import { getLocale } from "@/lib/context";
+import { getDictionary } from "@/lib/i18n";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
-export default function Home() {
+const FEATURE_ICONS = [ShoppingCart, ChartPie, Wallet, Package, Plug, Bot];
+
+// Aperçu illustratif (valeurs statiques, pas des données réelles)
+const PREVIEW_BARS = [38, 44, 41, 52, 47, 58, 55, 61, 57, 66, 63, 70, 68, 74];
+
+export default async function Landing() {
+  const locale = await getLocale();
+  const t = getDictionary(locale);
+  const l = t.landing;
+  let signedIn = false;
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    signedIn = Boolean((await supabase.auth.getUser()).data.user);
+  }
+  const demoEnabled = Boolean(process.env.DEMO_EMAIL && process.env.DEMO_PASSWORD);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
+        <div className="flex items-center gap-2">
+          <span className="grid size-8 place-items-center rounded-lg bg-brand text-sm font-bold text-white">C</span>
+          <span className="font-semibold text-ink">{t.common.appName}</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="flex items-center gap-2">
+          <LocaleSwitch current={locale} label={t.common.language} />
+          <ThemeToggle labels={{ light: t.common.light, dark: t.common.dark }} />
+          <Link href={signedIn ? "/dashboard" : "/login"} className="ml-2 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface">
+            {signedIn ? l.ctaDashboard : l.ctaLogin}
+          </Link>
         </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4">
+        <section className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-brand uppercase">{l.tagline}</p>
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{l.title}</h1>
+            <p className="mt-5 max-w-xl text-lg text-ink-2">{l.subtitle}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href={signedIn ? "/dashboard" : "/login"}
+                className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+              >
+                {signedIn ? l.ctaDashboard : demoEnabled ? l.ctaDemo : l.ctaLogin}
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </div>
+
+          {/* Aperçu stylisé du dashboard */}
+          <div aria-hidden className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: t.kpi.revenue, value: "184 k€", delta: "+12,4 %" },
+                { label: t.kpi.deliveryRate, value: "68,2 %", delta: "+1,8 pts" },
+                { label: t.kpi.contribution, value: "41 k€", delta: "+9,1 %" },
+              ].map((k) => (
+                <div key={k.label} className="rounded-lg border border-line p-3">
+                  <p className="truncate text-[11px] text-ink-3">{k.label}</p>
+                  <p className="mt-1 text-lg font-semibold text-ink tabular">{k.value}</p>
+                  <p className="text-[11px] font-medium text-good-text">{k.delta}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex h-36 items-end gap-1.5 rounded-lg border border-line p-3">
+              {PREVIEW_BARS.map((h, i) => (
+                <div key={i} className="flex-1 rounded-t" style={{ height: `${h}%`, background: "var(--series-1)", opacity: 0.55 + (i / PREVIEW_BARS.length) * 0.45 }} />
+              ))}
+            </div>
+            <div className="mt-4 space-y-2">
+              {[78, 64, 51, 36].map((w, i) => (
+                <div key={i} className="h-2 rounded-sm bg-surface-2">
+                  <div className="bar-fill h-full" style={{ width: `${w}%`, background: `var(--series-${i + 1})` }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-10">
+          <h2 className="text-2xl font-semibold tracking-tight text-ink">{l.featuresTitle}</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {l.features.map((f, i) => {
+              const Icon = FEATURE_ICONS[i] ?? Bot;
+              return (
+                <div key={f.title} className="rounded-xl border border-line bg-surface p-5">
+                  <Icon className="size-5 text-brand" aria-hidden />
+                  <h3 className="mt-3 font-semibold text-ink">{f.title}</h3>
+                  <p className="mt-1.5 text-sm text-ink-2">{f.text}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="grid gap-4 py-10 lg:grid-cols-2">
+          <div className="rounded-xl border border-line bg-surface p-6">
+            <h2 className="text-lg font-semibold text-ink">{l.demoTitle}</h2>
+            <ul className="mt-4 space-y-3">
+              {l.demos.map((d, i) => (
+                <li key={d.name} className="flex gap-3">
+                  <span className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: `var(--series-${i + 1})` }} aria-hidden />
+                  <div>
+                    <p className="font-medium text-ink">{d.name}</p>
+                    <p className="text-sm text-ink-2">{d.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-xl border border-line bg-surface p-6">
+            <h2 className="text-lg font-semibold text-ink">{l.archTitle}</h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
+              {l.arch.map((a) => (
+                <li key={a} className="flex gap-2">
+                  <span className="text-brand" aria-hidden>
+                    →
+                  </span>
+                  {a}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 flex flex-wrap gap-1.5">
+              {["Next.js 16", "React 19", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS 4", "Recharts", "Vitest", "Groq"].map((s) => (
+                <span key={s} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink-2">
+                  {s}
+                </span>
+              ))}
+            </p>
+          </div>
+        </section>
       </main>
+
+      <footer className="mx-auto max-w-6xl px-4 py-10 text-xs text-ink-3">© {new Date().getFullYear()} {t.common.appName}</footer>
     </div>
   );
 }
