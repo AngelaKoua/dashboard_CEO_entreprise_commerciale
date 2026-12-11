@@ -3,10 +3,10 @@
 import clsx from "clsx";
 import {
   Bell,
+  BookOpen,
   Bot,
   Building2,
   ChartPie,
-
   Globe,
   LayoutDashboard,
   Megaphone,
@@ -36,6 +36,7 @@ const ICONS = {
   copilot: Bot,
   integrations: Plug,
   settings: Settings,
+  guide: BookOpen,
 } as const;
 
 export type NavKey = keyof typeof ICONS;

@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { getLocale } from "@/lib/context";
 import { getDictionary } from "@/lib/i18n";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
-import { LoginForm } from "./login-form";
+import { LoginForm, type AuthNotice } from "./login-form";
 
 export const metadata: Metadata = { title: "Login" };
 
-export default async function LoginPage() {
+const NOTICES: AuthNotice[] = ["confirmed", "link_expired", "link_invalid"];
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const { auth } = await searchParams;
+  const notice = NOTICES.find((n) => n === auth);
   const locale = await getLocale();
   const t = getDictionary(locale);
   const demoEnabled = Boolean(process.env.DEMO_EMAIL && process.env.DEMO_PASSWORD);
@@ -20,7 +24,7 @@ export default async function LoginPage() {
             <span className="font-semibold text-ink">{t.common.appName}</span>
           </div>
           {isSupabaseConfigured() ? (
-            <LoginForm t={t.auth} demoEnabled={demoEnabled} locale={locale} />
+            <LoginForm t={t.auth} demoEnabled={demoEnabled} locale={locale} notice={notice} />
           ) : (
             <p className="rounded-lg border border-line bg-surface p-4 text-sm text-ink-2">{t.auth.notConfigured}</p>
           )}

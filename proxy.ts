@@ -14,6 +14,15 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Lien e-mail renvoyé sur la racine (URL de redirection non autorisée → « Site URL » de Supabase) :
+  // on le transmet à la route de confirmation plutôt que de l'ignorer.
+  const sp = request.nextUrl.searchParams;
+  if (request.nextUrl.pathname === "/" && (sp.has("code") || sp.has("token_hash") || sp.has("error_code"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/confirm";
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {

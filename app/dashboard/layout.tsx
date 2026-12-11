@@ -37,6 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       items: [
         { key: "integrations", href: "/dashboard/integrations", label: t.nav.integrations, locked: !ctx.canSeeFinancials },
         { key: "settings", href: "/dashboard/settings", label: t.nav.settings },
+        { key: "guide", href: "/dashboard/guide", label: t.nav.guide },
       ],
     },
   ];

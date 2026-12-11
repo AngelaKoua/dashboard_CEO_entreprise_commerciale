@@ -50,7 +50,10 @@ L'architecture et les choix de conception sont détaillés dans [docs/architectu
 2. Renseigner les variables de `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` reste **côté serveur uniquement** : elle ne commence pas par `NEXT_PUBLIC_`.
 3. Dans Supabase, aller dans **Authentication → URL Configuration** :
    - mettre l'URL Vercel dans *Site URL* ;
-   - ajouter `https://<domaine>/auth/callback` dans *Redirect URLs*.
+   - ajouter `https://<domaine>/auth/confirm` dans *Redirect URLs* (garder `http://localhost:3000/**` pour le développement).
+   - Recommandé : **Authentication → Emails → Confirm signup**, remplacer le lien par
+     `<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Confirmer mon adresse</a>`.
+     Le lien est alors vérifié côté serveur et fonctionne même s'il est ouvert dans un autre navigateur ou sur un autre appareil que celui de l'inscription.
 4. Recommandé pour la démo publique, dans Supabase :
    - **Authentication → Providers → Email** : activer *Secure password change*, pour empêcher un visiteur de changer le mot de passe du compte partagé ;
    - relancer `create-demo-user.mjs` en cas de besoin, ce qui réinitialise le mot de passe.
