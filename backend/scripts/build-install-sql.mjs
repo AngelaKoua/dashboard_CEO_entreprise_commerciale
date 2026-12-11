@@ -1,6 +1,10 @@
 // Génère supabase/install.sql : réinitialisation + toutes les migrations + fonctions de démo,
 // en un seul fichier à coller dans l'éditeur SQL de Supabase.
-//   node scripts/build-install-sql.mjs
+//   npm run db:build     (depuis la racine du dépôt)
+//
+// Le résultat doit être identique octet pour octet sur tous les systèmes (la CI le
+// régénère sous Linux et le compare au fichier commité) : les chemins écrits dans le
+// fichier utilisent toujours « / », et les fins de ligne sont normalisées en LF.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -9,7 +13,7 @@ const migrations = fs
   .readdirSync(path.join(root, "migrations"))
   .filter((f) => f.endsWith(".sql"))
   .sort()
-  .map((f) => path.join("migrations", f));
+  .map((f) => `migrations/${f}`);
 const parts = ["reset.sql", ...migrations, "seed/demo_profiles.sql", "seed/demo_generator.sql"];
 
 const header = `-- =============================================================================

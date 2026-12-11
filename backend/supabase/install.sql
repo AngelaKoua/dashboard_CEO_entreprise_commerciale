@@ -1,6 +1,6 @@
 -- =============================================================================
 -- CEO Dashboard — installation complète (fichier généré, ne pas modifier)
--- Source : reset.sql, migrations\0001_tenancy.sql, migrations\0002_reference_data.sql, migrations\0003_sales.sql, migrations\0004_inventory_finance.sql, migrations\0005_kpi_alerts.sql, migrations\0006_integrations.sql, migrations\0007_analytics_views.sql, migrations\0008_rls.sql, migrations\0009_api_functions.sql, migrations\0010_api_grants.sql, migrations\0011_market_filters_and_service_role.sql, seed/demo_profiles.sql, seed/demo_generator.sql
+-- Source : reset.sql, migrations/0001_tenancy.sql, migrations/0002_reference_data.sql, migrations/0003_sales.sql, migrations/0004_inventory_finance.sql, migrations/0005_kpi_alerts.sql, migrations/0006_integrations.sql, migrations/0007_analytics_views.sql, migrations/0008_rls.sql, migrations/0009_api_functions.sql, migrations/0010_api_grants.sql, migrations/0011_market_filters_and_service_role.sql, seed/demo_profiles.sql, seed/demo_generator.sql
 -- ⚠️ Commence par supprimer les tables existantes du dashboard (reset.sql).
 -- Ensuite, générer les données de démo (une requête à la fois) :
 --   select private.seed_demo_organization('ecommerce_cod');
@@ -56,7 +56,7 @@ drop type if exists public.org_role, public.order_status, public.payment_status 
 drop schema if exists private cascade;
 
 
--- >>>>>>>>>>>>>>>> migrations\0001_tenancy.sql
+-- >>>>>>>>>>>>>>>> migrations/0001_tenancy.sql
 -- =============================================================================
 -- 0001 — Socle multi-entreprises
 -- -----------------------------------------------------------------------------
@@ -398,7 +398,7 @@ grant execute on function public.create_organization(text, text, char, text, tex
 grant execute on function public.accept_invitation(text) to authenticated;
 
 
--- >>>>>>>>>>>>>>>> migrations\0002_reference_data.sql
+-- >>>>>>>>>>>>>>>> migrations/0002_reference_data.sql
 -- =============================================================================
 -- 0002 — Référentiels par organisation
 -- -----------------------------------------------------------------------------
@@ -633,7 +633,7 @@ create table public.suppliers (
 );
 
 
--- >>>>>>>>>>>>>>>> migrations\0003_sales.sql
+-- >>>>>>>>>>>>>>>> migrations/0003_sales.sql
 -- =============================================================================
 -- 0003 — Ventes : campagnes, commandes, lignes, événements, expéditions, retours
 -- -----------------------------------------------------------------------------
@@ -942,7 +942,7 @@ create trigger marketing_spend_fx before insert or update of currency_code, fx_t
   for each row execute function private.set_fx_to_base('spend_date');
 
 
--- >>>>>>>>>>>>>>>> migrations\0004_inventory_finance.sql
+-- >>>>>>>>>>>>>>>> migrations/0004_inventory_finance.sql
 -- =============================================================================
 -- 0004 — Stock & finance
 -- -----------------------------------------------------------------------------
@@ -1101,7 +1101,7 @@ create trigger expenses_fx before insert or update of currency_code, fx_to_base 
   for each row execute function private.set_fx_to_base('incurred_on');
 
 
--- >>>>>>>>>>>>>>>> migrations\0005_kpi_alerts.sql
+-- >>>>>>>>>>>>>>>> migrations/0005_kpi_alerts.sql
 -- =============================================================================
 -- 0005 — Pilotage : objectifs, règles d'alerte, alertes, conversations Copilot
 -- -----------------------------------------------------------------------------
@@ -1192,7 +1192,7 @@ create table public.copilot_messages (
 create index copilot_messages_conv_idx on public.copilot_messages (conversation_id, created_at);
 
 
--- >>>>>>>>>>>>>>>> migrations\0006_integrations.sql
+-- >>>>>>>>>>>>>>>> migrations/0006_integrations.sql
 -- =============================================================================
 -- 0006 — Intégrations génériques
 -- -----------------------------------------------------------------------------
@@ -1286,7 +1286,7 @@ create table public.status_mappings (
 );
 
 
--- >>>>>>>>>>>>>>>> migrations\0007_analytics_views.sql
+-- >>>>>>>>>>>>>>>> migrations/0007_analytics_views.sql
 -- =============================================================================
 -- 0007 — Vues analytiques
 -- -----------------------------------------------------------------------------
@@ -1566,7 +1566,7 @@ where o.status = 'delivered'
   and o.payment_status in ('unpaid', 'partially_paid');
 
 
--- >>>>>>>>>>>>>>>> migrations\0008_rls.sql
+-- >>>>>>>>>>>>>>>> migrations/0008_rls.sql
 -- =============================================================================
 -- 0008 — Row Level Security
 -- -----------------------------------------------------------------------------
@@ -1727,7 +1727,7 @@ create policy copilot_messages_own on public.copilot_messages
 revoke all on all tables in schema public from anon;
 
 
--- >>>>>>>>>>>>>>>> migrations\0009_api_functions.sql
+-- >>>>>>>>>>>>>>>> migrations/0009_api_functions.sql
 -- =============================================================================
 -- 0009 — Fonctions d'agrégation appelées par l'application (RPC)
 -- -----------------------------------------------------------------------------
@@ -1977,7 +1977,7 @@ grant execute on function public.get_receivables_aging(uuid) to authenticated;
 grant execute on function public.get_cash_history(uuid, date, date) to authenticated;
 
 
--- >>>>>>>>>>>>>>>> migrations\0010_api_grants.sql
+-- >>>>>>>>>>>>>>>> migrations/0010_api_grants.sql
 -- =============================================================================
 -- 0010 — Droits d'accès de l'API (Data API Supabase / PostgREST)
 -- -----------------------------------------------------------------------------
@@ -2002,7 +2002,7 @@ alter default privileges in schema public grant usage, select on sequences to au
 alter default privileges in schema public grant execute on functions to authenticated, service_role;
 
 
--- >>>>>>>>>>>>>>>> migrations\0011_market_filters_and_service_role.sql
+-- >>>>>>>>>>>>>>>> migrations/0011_market_filters_and_service_role.sql
 -- =============================================================================
 -- 0011 — Filtre marché sur les métriques transporteurs / produits,
 --        droits du service_role sur les fonctions internes
