@@ -41,5 +41,5 @@ jobs:
 
       - name: install.sql is up to date
         run: |
-          node scripts/build-install-sql.mjs
-          git diff --exit-code -- supabase/install.sql
+          npm run db:build
+          git diff --exit-code -- backend/supabase/install.sql

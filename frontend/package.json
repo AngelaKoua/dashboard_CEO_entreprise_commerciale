@@ -1,0 +1,29 @@
+{
+  "name": "@ceo/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interface Next.js du CEO Dashboard : pages, composants, traductions.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ceo/backend": "*",
+    "@supabase/ssr": "^0.12.7",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.75.0",
+    "next": "16.2.7",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "recharts": "^3.11.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4"
+  }
+}

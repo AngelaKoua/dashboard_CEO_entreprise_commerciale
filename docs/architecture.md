@@ -14,10 +14,12 @@ flowchart LR
     VIEWS[[Vues security_invoker<br/>v_order_economics…]]
     RPC[[RPC d'agrégation<br/>get_daily_metrics…]]
   end
-  subgraph Next["Next.js (serveur)"]
-    NORM[lib/integrations<br/>normalisation]
-    KPI[lib/kpi<br/>moteur de KPI]
-    SNAP[lib/copilot<br/>snapshot + prompt]
+  subgraph BE["backend/ (@ceo/backend)"]
+    NORM[core/integrations<br/>normalisation]
+    KPI[core/kpi<br/>moteur de KPI]
+    SNAP[server/copilot-snapshot<br/>+ core/copilot/prompt]
+  end
+  subgraph FE["frontend/ (Next.js)"]
     PAGES[Pages dashboard]
   end
   LLM[(LLM compatible OpenAI<br/>Groq)]
@@ -31,11 +33,20 @@ flowchart LR
   KPI --> SNAP --> LLM --> PAGES
 ```
 
+## Frontend et backend
+
+Le dépôt est un monorepo npm :
+
+- `frontend/` (Next.js) s'occupe de l'affichage ;
+- `backend/` (paquet `@ceo/backend`) regroupe la logique, les données, les Server Actions, les routes HTTP et le SQL.
+
+Next.js compile le backend avec le frontend : il n'y a qu'un déploiement, et les Server Components lisent les données sans passer par une API REST. La frontière est vérifiée par ESLint et par `server-only`. Les règles sont dans le [README](../README.md#architecture), et les couches du backend (`core`, `server`, `actions`, `http`) dans le [README du backend](../backend/README.md).
+
 ## Choix de conception
 
 ### 1. Multi-entreprises par la base, pas par le code
 
-Chaque table métier porte un `organization_id`. Les policies RLS (`supabase/migrations/0008_rls.sql`) s'appuient sur des fonctions `SECURITY DEFINER` (`private.is_member`, `private.can_read_financials`…) qui lisent `memberships`. Les vues sont en `security_invoker` et les RPC en `SECURITY INVOKER` : une requête oubliée côté code ne peut pas faire fuiter les données d'une autre entreprise.
+Chaque table métier porte un `organization_id`. Les policies RLS (`backend/supabase/migrations/0008_rls.sql`) s'appuient sur des fonctions `SECURITY DEFINER` (`private.is_member`, `private.can_read_financials`…) qui lisent `memberships`. Les vues sont en `security_invoker` et les RPC en `SECURITY INVOKER` : une requête oubliée côté code ne peut pas faire fuiter les données d'une autre entreprise.
 
 | Rôle | Opérationnel | Finance | Écriture |
 |---|---|---|---|
@@ -56,7 +67,7 @@ L'application d'origine avait une table par prestataire logistique et des règle
 ### 3. SQL pour agréger, TypeScript pour décider
 
 - Les **RPC** (`0009`, `0011`) bornent la lecture à la période demandée et renvoient des agrégats par jour × marché × canal, dans un format compact (`jsonb`). Elles échappent ainsi à la limite de lignes de l'API.
-- Le **moteur de KPI** (`lib/kpi/`) est fait de fonctions pures testées : taux, comparaisons à la période précédente, objectifs, classement des goulots d'étranglement, évaluation des règles d'alerte.
+- Le **moteur de KPI** (`backend/src/core/kpi/`) est fait de fonctions pures testées : taux, comparaisons à la période précédente, objectifs, classement des goulots d'étranglement, évaluation des règles d'alerte.
 
 Le taux de livraison est mesuré sur les **événements** de la période : livraisons / (livraisons + retours). Une mesure par cohorte de commandes surestimerait les périodes récentes, dont les retours ne sont pas encore arrivés.
 
@@ -65,8 +76,8 @@ Le taux de livraison est mesuré sur les **événements** de la période : livra
 ```mermaid
 sequenceDiagram
   participant S as Source (CSV / webhook)
-  participant N as lib/integrations/normalize
-  participant I as lib/integrations/ingest
+  participant N as core/integrations/normalize
+  participant I as server/ingest
   participant DB as Supabase
   S->>N: lignes brutes
   N->>N: colonnes (FR/EN), montants, dates, statuts
@@ -91,8 +102,8 @@ sequenceDiagram
 
 | Suite | Contenu |
 |---|---|
-| `lib/kpi/kpi.test.ts` | Dates et périodes, métriques dérivées, séries, objectifs, goulots, alertes |
-| `lib/integrations/integrations.test.ts` | CSV (guillemets, BOM, multilignes), détection des colonnes, montants FR/EN, dates, statuts |
-| `lib/copilot/prompt.test.ts` | Règles du prompt, masquage des données financières |
+| `backend/src/core/kpi/kpi.test.ts` | Dates et périodes, métriques dérivées, séries, objectifs, goulots, alertes |
+| `backend/src/core/integrations/integrations.test.ts` | CSV (guillemets, BOM, multilignes), détection des colonnes, montants FR/EN, dates, statuts |
+| `backend/src/core/copilot/prompt.test.ts` | Règles du prompt, masquage des données financières |
 
 Le SQL (migrations, données de démo, RLS) a été validé sur PostgreSQL (PGlite). Les tests y vérifiaient la cohérence entre RPC et vues, l'isolation entre entreprises et le comportement de chaque rôle.
