@@ -4,19 +4,20 @@ Tableau de bord de pilotage **multi-entreprises** pour les entreprises commercia
 
 Le même modèle de données sert un e-commerce à paiement à la livraison, une enseigne de magasins ou un distributeur B2B. Les marchés, devises, canaux, transporteurs, statuts et objectifs sont configurés par chaque entreprise ; rien n'est codé en dur.
 
-> Projet portfolio, refonte complète d'un dashboard réalisé en stage. Toutes les données de démonstration sont fictives.
 
 ## Sommaire
 
-- [Fonctionnalités](#fonctionnalités)
-- [Architecture](#architecture)
-- [Structure du dépôt](#structure-du-dépôt)
-- [Démarrer en local](#démarrer-en-local)
-- [Variables d'environnement](#variables-denvironnement)
-- [Scripts](#scripts)
-- [Déploiement (Vercel)](#déploiement-vercel)
-- [Qualité et tests](#qualité-et-tests)
-- [Documentation](#documentation)
+- [CEO Dashboard](#ceo-dashboard)
+  - [Sommaire](#sommaire)
+  - [Fonctionnalités](#fonctionnalités)
+  - [Architecture](#architecture)
+  - [Structure du dépôt](#structure-du-dépôt)
+  - [Démarrer en local](#démarrer-en-local)
+  - [Variables d'environnement](#variables-denvironnement)
+  - [Scripts](#scripts)
+  - [Déploiement (Vercel)](#déploiement-vercel)
+  - [Qualité et tests](#qualité-et-tests)
+  - [Documentation](#documentation)
 
 ## Fonctionnalités
 
